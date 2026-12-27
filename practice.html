@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="color-scheme" content="dark">
+<title>跟讀練習</title>
+<style>
+  /* 放在播放器裡的 iframe：高度由內容決定（practice.js 回報），太高時自己捲動 */
+  html, body { margin:0; background:#12141c; }
+  body { padding:9px 14px 0; box-sizing:border-box; color:#f5f5f5; font:14px/1.45 "Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif; scrollbar-width:thin; }
+  [hidden] { display:none !important; }
+  button, select { font:inherit; color:inherit; background:rgba(255,255,255,.12); border:1px solid transparent; border-radius:8px; min-height:30px; padding:3px 11px; cursor:pointer; }
+  select { background:#2a2d38; padding:3px 6px; }
+  button:hover:not(:disabled) { background:rgba(255,255,255,.22); }
+  button:disabled { opacity:.4; cursor:default; }
+  :is(button, select):focus-visible { outline:2px solid #599bff; outline-offset:2px; }
+  /* 操作列固定在最下面：框架貼著播放器底部，內容變多時往上長，按鈕不會跑掉 */
+  #dock { position:sticky; bottom:0; margin:0 -14px; padding:1px 14px 9px; background:#12141c; }
+  #dock .row { gap:6px; }
+  #dock .row button { padding:3px 9px; white-space:nowrap; }
+  @media (max-width:655px) { #dock .row { gap:4px; } #dock .row button { padding:3px 6px; } #dock .row select { padding:3px 2px; } }
+  .row { display:flex; flex-wrap:wrap; align-items:center; gap:7px; margin-top:8px; }
+  header { display:flex; align-items:center; gap:10px; color:#c4c4c4; font-size:12px; }
+  header strong { color:#f5f5f5; font-size:14px; }
+  #speechRow, #exit { margin-left:auto; }
+  #speechRow:not([hidden]) + #exit { margin-left:0; }
+  #speech { min-height:26px; padding:0 4px; font-size:12px; }
+  #exit { min-height:26px; padding:1px 10px; font-size:12px; }
+  #sentence { margin:5px 0 0; font:600 20px/1.75 "Segoe UI",system-ui,sans-serif; overflow-wrap:anywhere; }
+  #zh { color:#d6d6d6; }
+  /* 三種結果不只靠顏色分：沒聽到＝虛線框＋刪除線，聽成別的字＝波浪底線＋下方小字 */
+  .w { position:relative; border-radius:5px; }
+  .w.ok { color:#8fe0a8; }
+  .w.missing { padding:0 4px; color:#ffb39a; border:1.5px dashed #ff9466; text-decoration:line-through; text-decoration-thickness:1.5px; }
+  .w.diff { display:inline-block; line-height:1.15; text-align:center; vertical-align:top; padding-top:5px; color:#f2c744; }
+  .w.diff span { text-decoration:underline wavy #f2c744 1.5px; text-underline-offset:3px; }
+  .w.diff small { display:block; margin-top:4px; font-size:12px; font-weight:400; color:#f7dc8a; }
+  #rec { color:#fff; background:#c62828; font-weight:600; }
+  #rec:hover:not(:disabled) { background:#dd3b3b; }
+  #rec[aria-pressed="true"] { background:#fff; color:#b71c1c; }
+  #rec[aria-pressed="true"]::before { content:""; display:inline-block; width:9px; height:9px; margin-right:6px; background:#c62828; border-radius:2px; }
+  #play { background:#205bb3; font-weight:600; }
+  #play:hover:not(:disabled) { background:#3376c9; }
+  .gap { flex:1; }
+  #status { margin-top:6px; min-height:20px; font-size:13px; color:#e6e6e6; }
+  #status:empty:has(+ #resultRow > #result:not([hidden])) { display:none; }
+  #resultRow { display:flex; align-items:center; gap:12px; }
+  #ask { flex:none; margin-left:auto; font-size:13px; }
+  #status.warn { color:#ffcf9e; }
+  #status button { min-height:24px; margin-left:8px; padding:0 9px; font-size:12px; }
+  #result { margin-top:4px; font-size:13px; color:#d6d6d6; }
+  #result b { color:#fff; }
+  #feedback, #consent { scroll-margin-bottom:90px; }
+  #feedback { margin-top:8px; padding:7px 11px; background:rgba(255,255,255,.07); border-left:3px solid #6b8fd6; border-radius:4px 8px 8px 4px; font-size:14px; }
+  #feedback p, #feedback ul { margin:0; }
+  #feedback ul { padding-left:20px; }
+  #consent { margin-top:8px; padding:9px 12px; background:#2b2417; border:1px solid #8a6d2a; border-radius:9px; }
+  #consent p { margin:0; }
+</style>
+<body>
+<header><strong>跟讀練習</strong><span id="count"></span><label id="speechRow" title="開著時，聲音可能送到 Google" hidden>語音辨識 <select id="speech"><option value="on">開</option><option value="off">關</option></select></label><button id="exit" type="button" title="結束（Esc）">結束</button></header>
+<p id="sentence" lang="en"></p>
+<div id="zh"></div>
+<div id="consent" hidden role="group" aria-label="語音辨識的說明">
+  <p>Chrome 的語音辨識<strong>可能會把你的聲音送到 Google</strong>。</p>
+  <div class="row"><button id="withSpeech" type="button">錄音並辨識</button><button id="onlyRecord" type="button">只錄音</button><button id="cancel" type="button">取消</button></div>
+</div>
+<div id="status" role="status" aria-live="polite"></div>
+<div id="resultRow"><div id="result" hidden></div><button id="ask" type="button" hidden title="送出原句和辨識出的文字">請 Claude 看差在哪</button></div>
+<div id="feedback" hidden aria-live="polite"></div>
+<div id="dock">
+<div class="row">
+  <button id="prev" type="button" title="上一句（←）">上一句</button>
+  <button id="play" type="button" title="播放原句（P）">▶ 原句</button>
+  <button id="rate" type="button" aria-pressed="false" title="慢速播放原句">0.75×</button>
+  <select id="repeat" aria-label="原句播幾次再停" title="原句播幾次"></select>
+  <button id="next" type="button" title="下一句（→）">下一句</button>
+  <span class="gap"></span>
+  <button id="rec" type="button" aria-pressed="false" title="開始或停止錄音（R）">● 錄音</button>
+  <button id="mine" type="button" disabled title="播放剛才的錄音（M）">▶ 我的</button>
+  <button id="both" type="button" disabled title="接著播（B）">原句＋我的</button>
+</div>
+</div>
+<script src="lib/speech-compare.js"></script>
+<script src="practice.js"></script>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- 32 px：同一個圖，虛線對齊像素、間隔加大 -->
+  <rect width="32" height="32" rx="7" fill="#0f6b5c"/>
+  <rect x="4" y="9" width="6" height="4" rx="2" fill="#fff"/>
+  <path d="M13 9V6h4M20 6h3M26 6h3v3M29 13v3h-3M23 16h-3M17 16h-4v-3" fill="none" stroke="#ffc53d" stroke-width="2"/>
+  <rect x="4" y="21" width="13" height="4" rx="2" fill="#fff"/>
+  <rect x="20" y="21" width="8" height="4" rx="2" fill="#fff"/>
+</svg>

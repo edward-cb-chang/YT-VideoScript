@@ -1,0 +1,15 @@
+# 本機驗證產物：截圖、log、報告含本機路徑與觀看紀錄，不進版控
+.evidence/
+
+# 學習資料、資料庫與備份
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.bak
+
+# 金鑰與相依套件
+.env
+.env.*
+node_modules/

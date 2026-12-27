@@ -1,0 +1,429 @@
+/* 顏色在 ui.css（.ytt-ui）：預設為淺色主題；偵測到 YouTube 是深色主題時由程式加上 .ytt-dark。
+   字幕列另外用這幾個名稱；疊在影片上時固定用深色。 */
+#ytt-bar, #ytt-panel { font-family:var(--font); box-sizing:border-box; }
+#ytt-bar { --ytt-text:var(--ink); --ytt-zh:#454b54; --ytt-sub:#555; --ytt-card:rgba(0,0,0,.05); --ytt-line:rgba(0,0,0,.12); --hint:#7a828c; }
+#ytt-bar.ytt-dark { --ytt-text:#f5f5f5; --ytt-zh:#d4d7dc; --ytt-sub:#c4c4c4; --ytt-card:rgba(255,255,255,.09); --ytt-line:rgba(255,255,255,.16); --hint:#9aa0a8; }
+
+/* ===== 雙語字幕列 ===== */
+#ytt-bar {
+  margin: 12px 0 4px;
+  padding: 12px 20px 13px;
+  min-height: 4.1em;               /* 預留兩行高度，字幕更新時頁面不會上下跳 */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  position: relative;
+  text-align: center;
+  color: var(--ytt-text);
+  background: var(--ytt-card);
+  border: 1px solid var(--ytt-line);
+  border-radius: 14px;
+}
+
+/* 英文是主體（在上、粗、最亮），中文在下、略淡；text-wrap:balance 不讓最後一行只剩一個字 */
+#ytt-bar .ytt-zh {
+  font-size: 0.83em;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--ytt-zh);
+  text-wrap: balance;
+}
+
+#ytt-bar .ytt-zh.ytt-wait:empty {
+  min-height: 1.4em; /* 這句的中文還沒到：保留一行，字幕列不跳動 */
+}
+
+#ytt-bar .ytt-zh.ytt-muted {
+  font-size: 0.7em;
+  font-weight: 400;
+  color: var(--ytt-sub);
+}
+
+#ytt-bar .ytt-en {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 1em;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ytt-text);
+  text-wrap: balance;
+  user-select: text;
+  cursor: text;
+}
+
+#ytt-bar .ytt-w {
+  user-select: text;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: background 0.1s ease, color 0.1s ease;
+}
+
+/* 狀態（[data-st]）：單字和片語畫底線。不懂＝橘、粗；理解中＝藍、細；熟悉平時不畫（照樣點得到、查得到）；
+   還沒分類的提示（[data-suggest]）＝淡灰點線。線是 text-decoration：不佔位置、不推開文字、不畫到標點 */
+#ytt-bar .ytt-w { color:var(--ytt-text); text-decoration:none; }
+/* 已選取（.ytt-picked）的字不套 hover 底色 */
+#ytt-bar .ytt-w:not(.ytt-picked):hover { background:rgba(255,255,255,.18); }
+#ytt-bar:not(.ytt-in-player):not(.ytt-dark) .ytt-w:not(.ytt-picked):hover { background:rgba(0,0,0,.07); }
+#ytt-bar .ytt-w[data-suggest], #ytt-bar .ytt-ph[data-suggest] { text-decoration:underline dotted var(--hint) max(2px, .09em); }
+#ytt-bar .ytt-w[data-st="no"]:is(:not([data-phrase]), [data-own]), #ytt-bar .ytt-ph[data-st="no"] { text-decoration:underline solid var(--no) max(2px, .11em); }
+#ytt-bar .ytt-w[data-st="mid"]:is(:not([data-phrase]), [data-own]), #ytt-bar .ytt-ph[data-st="mid"] { text-decoration:underline solid var(--mid) max(1px, .065em); }
+#ytt-bar :is(.ytt-w, .ytt-ph) { text-underline-offset:.18em; text-decoration-skip-ink:none; }
+/* 片語：整段一條線（連中間的空格），框內夾著的字（pick it up 的 it）淡一點；短片語不拆行 */
+#ytt-bar .ytt-ph { border-radius:3px; -webkit-box-decoration-break:clone; box-decoration-break:clone; cursor:pointer; }
+#ytt-bar .ytt-ph[data-short] { white-space:nowrap; }
+#ytt-bar .ytt-ph:hover { background:color-mix(in srgb, var(--ytt-text) 13%, transparent); }
+#ytt-bar .ytt-ph .ytt-w:not(.ytt-picked):not([data-own]):hover { background:none !important; }
+#ytt-bar .ytt-ph .ytt-w[data-gap]:not(.ytt-picked):not([data-own]) { opacity:.62; }
+/* 標籤：級數以外的附註，小字放在右上 */
+#ytt-bar .ytt-w[data-tags]:not([data-tags=""])::after, #ytt-bar .ytt-ph[data-tags]:not([data-tags=""])::after {
+  content:attr(data-tags); display:inline-block; margin-left:4px; font:500 11px/1 "Noto Sans TC","Microsoft JhengHei",sans-serif; color:var(--ytt-sub); vertical-align:super; text-decoration:none; }
+/* 從面板跳過來的字閃一下 */
+#ytt-bar .ytt-flash { animation:ytt-flash 1.4s ease-out; }
+@keyframes ytt-flash { 0%, 40% { color:#121417; background:#fff; } 100% { background:transparent; } }
+/* [Applause]、[Music] 這類音效標記：一般文字，不能點、不上色 */
+#ytt-bar .ytt-cue { color:var(--ytt-sub); text-decoration:none; background:none; cursor:default; }
+
+/* 等 AI 譯文：停著的時候中文的位置轉圈（不放文字）；播放中這句的中文還沒到，在空位放小一點的圈 */
+#ytt-bar.ytt-holding .ytt-zh, #ytt-bar.ytt-nozh .ytt-zh:empty { position:relative; min-height:1.35em; }
+#ytt-bar.ytt-holding .ytt-zh { color:transparent; }
+#ytt-bar.ytt-holding .ytt-zh::after, #ytt-bar.ytt-nozh .ytt-zh:empty::after {
+  content:''; position:absolute; left:50%; top:50%; box-sizing:border-box; width:1em; height:1em; margin:-.5em;
+  border:2px solid var(--ytt-line); border-top-color:var(--ytt-text); border-radius:50%; animation:ytt-spin .8s linear infinite; }
+#ytt-bar.ytt-nozh:not(.ytt-holding) .ytt-zh:empty::after { width:.7em; height:.7em; margin:-.35em; opacity:.7; }
+@keyframes ytt-spin { to { transform:rotate(1turn); } }
+@media (prefers-reduced-motion:reduce) { #ytt-bar .ytt-zh::after { animation:none !important; } }
+
+/* 一般、劇院與全螢幕共用，讓出底部控制列 */
+#ytt-bar.ytt-in-player {
+  --ytt-text: #fff;
+  --ytt-zh: #d4d7dc;
+  --ytt-sub: rgba(255, 255, 255, 0.82);
+  --ytt-line: rgba(255, 255, 255, 0.2);
+  --hint: #8d949f;
+  --bg: #16181b; --soft2: rgba(255, 255, 255, .14); --ink: #fff; --inv: #16181b; --sub: #c5c8cd; --line: rgba(255, 255, 255, .24);
+  --no: #ff9a62; --mid: #82b6ff; --ok: #8fcca4; --new: #b4b8bf; --no-bg: #3d2417; --mid-bg: #1a2f50; --ok-bg: #1c3524; --focus: #82b6ff;
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 60;
+  height: var(--ytt-strip);
+  min-height: 0;
+  margin: 0;
+  padding: 6px 48px;
+  gap: 4px;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+  background: #121316;
+  border: 0;
+  border-radius: 0;
+}
+/* 播放器在 YouTube 給的框裡少掉底部一條；裡面的東西由 YouTube 自己重排（見 content.js 的 placeBar） */
+.ytt-frame > #movie_player { height: calc(100% - var(--ytt-strip)) !important; background: #000; }
+#ytt-bar.ytt-in-player.ytt-off { display: none; }
+/* 迷你播放器：只看字幕，點下去照 YouTube 原本的行為。
+   這裡播放器變矮時 YouTube 不重排畫面（寫死整個框的大小、裁切填滿），所以讓畫面跟著播放器、整張縮進去 */
+ytd-miniplayer .ytt-frame .html5-video-container { height: 100%; }
+ytd-miniplayer .ytt-frame video { width: 100% !important; height: 100% !important; left: 0 !important; top: 0 !important; object-fit: contain !important; }
+ytd-miniplayer #ytt-bar { pointer-events: none; }
+ytd-miniplayer #ytt-bar .ytt-tools { display: none; }
+#ytt-bar.ytt-in-player:not(.ytt-over) :is(.ytt-en, .ytt-zh) { flex: none; }
+/* 寬 480 以下：左右各 12、上下各 5，行高英 22／中 20（字級 16／14 時） */
+#ytt-bar.ytt-in-player.ytt-small:not(.ytt-over) { padding: 5px 12px; }
+#ytt-bar.ytt-in-player.ytt-small .ytt-en { line-height: 1.375; }
+#ytt-bar.ytt-in-player.ytt-small .ytt-zh { line-height: calc(10 / 7); }
+#ytt-bar.ytt-in-player.ytt-long:not(.ytt-over) :is(.ytt-zh, .ytt-en) { flex: 0 1 auto; min-height: 2.7em; overflow-y: auto; scrollbar-width: thin; }
+#ytt-bar.ytt-in-player:not(.ytt-over) .ytt-stale { padding: 2px 12px; margin-bottom: 4px; }
+/* 退路：框縮不了時疊在畫面上，讓出底部控制列 */
+#ytt-bar.ytt-over {
+  inset: auto auto var(--ytt-controls, 64px) 50%;
+  height: auto;
+  gap: 4px;
+  border: 1px solid var(--ytt-line);
+  border-radius: 14px;
+  width: max-content;
+  max-width: 94%;
+  max-height: calc(100% - var(--ytt-controls, 64px) - 8px);
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  justify-content: flex-start;
+  white-space: normal;
+  padding: 7px 16px 9px;
+  transform: translateX(-50%);
+  background: rgba(18, 20, 28, 0.74);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  backdrop-filter: blur(10px) saturate(1.2);
+}
+
+/* 正在查的那個字才加淡底；整組片語都選到時，底連著整組 */
+#ytt-bar .ytt-w.ytt-picked,
+#ytt-bar .ytt-ph:has(> .ytt-picked):not(:has(> .ytt-w:not(.ytt-picked))) { background: color-mix(in srgb, var(--ytt-text) 24%, transparent); }
+#ytt-bar .ytt-ph:has(> .ytt-picked):not(:has(> .ytt-w:not(.ytt-picked))) > .ytt-picked { background: none; }
+#ytt-bar .ytt-en ::selection {
+  color: #fff;
+  background: #17181a;
+}
+#ytt-bar:is(.ytt-in-player, .ytt-dark) .ytt-en ::selection { color: #121417; background: #fff; }
+
+#ytt-bar .ytt-lookup {
+  display: flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:8px;
+  width:min(430px,100%);
+  max-width:100%;
+  margin-inline:auto;
+  text-align:left;
+  padding-top: 6px;
+  border-top: 1px solid var(--ytt-line);
+  font-size: 16px;
+  line-height: 1.4;
+  cursor: default;
+}
+
+#ytt-bar.ytt-in-player .ytt-lookup {
+  order: -1;
+  padding: 0 0 6px;
+  border-top: 0;
+  border-bottom: 1px solid var(--ytt-line);
+}
+
+/* 廣告播放中：廣告的時間和字幕都不是這部影片的 */
+#ytt-bar.ytt-ad { display: none; }
+
+/* 選了瀏覽器翻譯但還不能用、又不允許改用 Google */
+#ytt-bar .ytt-setup { font-size: 14px; line-height: 1.5; }
+#ytt-bar .ytt-setup[hidden], #ytt-bar .ytt-setup [hidden], #ytt-bar .ytt-example[hidden] { display: none; }
+#ytt-bar .ytt-setup button {
+  width: auto; height: auto; min-height: 30px; margin: 4px 0 0 8px; padding: 4px 12px; border: 0; border-radius: 7px;
+  font: 600 13px/1.4 var(--font); color: var(--inv); background: var(--ink); cursor: pointer;
+}
+#ytt-bar .ytt-setup button:hover { opacity: .85; }
+#ytt-bar .ytt-setup button:disabled { opacity: 0.6; cursor: default; }
+
+/* 學習卡開著而字幕已經換句：查詢時的那一句 */
+#ytt-bar .ytt-example { padding-left: 9px; border-left: 3px solid var(--ytt-line); font-size: 14px; }
+#ytt-bar .ytt-example small { color: var(--ytt-sub); font-size: 13px; }
+
+
+/* 隱藏影片畫面上原本的字幕：只是變透明，DOM 仍在，才能繼續讀取文字 */
+.ytt-hide-original .ytp-caption-window-container {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* ===== 右側面板：這部影片的字詞 ===== */
+#ytt-panel { position:relative; z-index:3; display:flex; flex-direction:column; container:ytt-panel / inline-size; margin-bottom:16px; font-size:14px; line-height:1.5; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:12px; outline:none; }
+html.ytt-side ytd-watch-flexy { --ytd-watch-flexy-sidebar-width:var(--ytt-side) !important; } /* 面板比 YouTube 的側欄寬：側欄一起加寬，播放器跟著縮小 */
+#ytt-panel.ytt-wide { box-shadow:var(--shadow); }                /* 拖得比側欄寬、側欄加不寬時蓋在影片資訊上面 */
+#ytt-panel.ytt-stacked { margin:16px 0; }                        /* 一欄版面（窄視窗）：放在影片資訊下面，寬度跟內容一樣，不能拖寬 */
+#ytt-panel:is(.ytt-stacked, .ytt-docked) :is(.ytt-grip, .ytt-widths) { display:none; }
+#ytt-panel.ytt-docked { position:absolute; top:12px; right:12px; z-index:63; width:min(400px, calc(100% - 24px)); margin:0; text-align:left; box-shadow:var(--shadow); }
+/* 字幕讓開，不被面板蓋住 */
+#movie_player:has(> .ytt-docked) #ytt-bar.ytt-over, #movie_player:has(> .ytt-docked) ~ #ytt-bar .ytt-lookup { left:calc((100% - min(412px, 100% - 24px)) / 2); max-width:calc(100% - 436px); }
+#ytt-panel.ytt-docked .ytt-list { flex:1; min-height:0; max-height:none; }
+#ytt-panel [hidden] { display:none !important; }
+.ytt-ui :where(button) { margin:0; padding:0; font:inherit; color:inherit; background:none; border:0; cursor:pointer; }
+#ytt-panel button:disabled { opacity:.45; cursor:default; }
+/* 拖曳寬度的把手：一直看得到，抓得到的範圍比看到的大 */
+#ytt-panel .ytt-grip { position:absolute; inset:0 auto 0 -15px; width:14px; display:grid; place-items:center; cursor:col-resize; touch-action:none; border-radius:7px; }
+#ytt-panel .ytt-grip i { width:6px; height:64px; background:var(--soft2); border:1px solid var(--sub); border-radius:3px; box-sizing:border-box; }
+#ytt-panel .ytt-grip:hover i, #ytt-panel.ytt-resizing .ytt-grip i { height:96px; background:var(--ink); border-color:var(--ink); }
+#ytt-panel.ytt-resizing { user-select:none; }
+
+#ytt-panel .ytt-phd { display:flex; align-items:center; gap:2px; padding:8px 8px 6px 14px; }
+#ytt-panel .ytt-phd b { margin-right:auto; font-size:15px; white-space:nowrap; }
+.ytt-ui .ytt-icon { display:inline-grid; place-items:center; width:32px; height:32px; padding:0; font-size:16px; color:var(--sub); background:none; border:0; border-radius:8px; cursor:pointer; }
+.ytt-ui .ytt-icon:hover, .ytt-ui .ytt-icon[aria-pressed="true"] { color:var(--ink); background:var(--soft2) !important; }
+#ytt-panel .ytt-widths { display:inline-flex; margin-right:4px; }
+#ytt-panel .ytt-widths button { display:grid; place-items:center; width:26px; height:28px; padding:0; color:var(--sub); border-radius:6px; }
+#ytt-panel .ytt-widths i { display:block; box-sizing:border-box; height:13px; border:1.5px solid currentColor; border-radius:2px; }
+#ytt-panel .ytt-widths button:is(:hover, [aria-pressed="true"]) { color:var(--ink); background:var(--soft2); }
+#ytt-panel .ytt-seg { display:flex; margin:0 10px 8px; padding:2px; background:var(--soft2); border-radius:9px; }
+#ytt-panel .ytt-seg button { flex:1; padding:4px 8px; color:var(--sub); white-space:nowrap; border-radius:7px; }
+#ytt-panel .ytt-seg button[aria-pressed="true"] { font-weight:600; color:var(--ink); background:var(--bg); }
+#ytt-panel .ytt-seg .ytt-count { margin-left:4px; font-size:12px; font-weight:400; opacity:.85; }
+#ytt-panel .ytt-count { font-variant-numeric:tabular-nums; }
+#ytt-panel .ytt-search { box-sizing:border-box; height:34px; margin:0 10px 8px; padding:0 10px; font:14px/1.4 var(--font); color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:8px; }
+#ytt-panel .ytt-filters { display:grid; grid-template-columns:repeat(4,1fr); border:solid var(--line); border-width:1px 0; }
+#ytt-panel .ytt-filters button { padding:7px 2px 6px; font-size:12px; line-height:1.35; color:var(--sub); border-bottom:2px solid transparent; }
+#ytt-panel .ytt-filters b { display:block; font-size:14px; font-weight:600; color:var(--ink); }
+#ytt-panel .ytt-filters b .ytt-ico { margin-right:3px; }
+#ytt-panel .ytt-filters button[aria-pressed="true"] { color:var(--ink); background:var(--soft); border-bottom-color:var(--ink); }
+#ytt-panel .ytt-hint { display:flex; align-items:center; gap:8px; min-height:36px; padding:3px 10px; font-size:12px; color:var(--sub); }
+#ytt-panel .ytt-hint select { max-width:92px; padding:2px 0; font:12px/1.4 var(--font); color:var(--ink); background:var(--bg); border:0; }
+#ytt-panel .ytt-hint option { color:var(--ink); background:var(--bg); }
+#ytt-panel .ytt-info { flex:1; min-width:0; overflow:hidden; text-align:right; text-overflow:ellipsis; white-space:nowrap; }
+#ytt-panel .ytt-hint button { padding:4px 6px; color:var(--ink); text-decoration:underline; text-underline-offset:3px; white-space:nowrap; border-radius:6px; }
+#ytt-panel .ytt-hint button:hover { background:var(--soft2); }
+
+#ytt-panel .ytt-list { max-height:min(58vh, 520px); margin:0; padding:0 6px 8px; list-style:none; overflow-y:auto; overflow-anchor:none; scrollbar-width:thin; }
+#ytt-panel .ytt-list:empty::before { content:attr(data-empty); display:block; padding:26px 18px; line-height:1.6; text-align:center; color:var(--sub); }
+#ytt-panel .ytt-row { border-radius:9px; }
+#ytt-panel .ytt-row.ytt-now { background:var(--soft); }
+#ytt-panel .ytt-r1 { display:flex; align-items:center; height:50px; box-sizing:border-box; padding-right:4px; border-radius:9px; cursor:pointer; }
+#ytt-panel .ytt-r1:hover { background:var(--soft2); }
+#ytt-panel .ytt-main { display:grid; grid-template-columns:20px minmax(0,1fr) auto; gap:8px; align-items:center; flex:1; min-width:0; height:100%; padding:0 4px 0 8px; text-align:left; border-radius:9px; }
+#ytt-panel .ytt-words { min-width:0; }
+#ytt-panel .ytt-words .ytt-t { display:inline-block; max-width:100%; overflow:hidden; font-size:15px; line-height:22px; vertical-align:top; text-overflow:ellipsis; white-space:nowrap; box-sizing:border-box; }
+#ytt-panel .ytt-words .ytt-t[data-kind="word"] { overflow:visible; }
+#ytt-panel .ytt-words .ytt-t[data-kind="phrase"] { line-height:20px; }
+#ytt-panel .ytt-words .ytt-t[data-kind="phrase"][data-st="no"] { line-height:17px; }
+#ytt-panel .ytt-tags { margin-left:6px; font-size:11px; color:var(--sub); }
+#ytt-panel .ytt-meaning { display:block; overflow:hidden; font-size:13px; line-height:20px; color:var(--sub); text-overflow:ellipsis; white-space:nowrap; }
+#ytt-panel .ytt-from-line { font-size:12px; opacity:.85; }
+#ytt-panel .ytt-tm { font:12px/1.4 var(--en); color:var(--sub); font-variant-numeric:tabular-nums; }
+#ytt-panel .ytt-row .ytt-quick { display:none; }
+#ytt-panel .ytt-r1:is(:hover, :focus-within) .ytt-quick { display:inline-flex; }
+#ytt-panel .ytt-r1:is(:hover, :focus-within):has(.ytt-quick) .ytt-tm { display:none; }
+@media (hover:none) { #ytt-panel .ytt-row .ytt-quick { display:inline-flex; } #ytt-panel .ytt-r1:has(.ytt-quick) .ytt-tm { display:none; } } /* 觸控：沒有滑鼠移上去這回事，圖示一直顯示 */
+#ytt-panel .ytt-box { display:grid; place-items:center; width:18px; height:18px; box-sizing:border-box; font-size:14px; color:var(--inv); border:1.5px solid var(--sub); border-radius:5px; }
+#ytt-panel .ytt-main[aria-checked="true"] .ytt-box { background:var(--ink); border-color:var(--ink); }
+#ytt-panel .ytt-main[aria-checked="true"] .ytt-box .ytt-ico { color:inherit; }
+#ytt-panel .ytt-row:has([aria-checked="true"]) { background:var(--soft2); }
+#ytt-panel .ytt-open { padding:2px 10px 12px 36px; }
+#ytt-panel .ytt-open p { margin:0 0 9px; font-size:13px; line-height:1.55; overflow-wrap:anywhere; }
+#ytt-panel .ytt-open p small { display:block; font-size:13px; color:var(--sub); }
+#ytt-panel .ytt-line { font-family:var(--en); }
+#ytt-panel mark { font-weight:700; color:inherit; background:none; }
+#ytt-panel .ytt-open .ytt-st3 { gap:6px; }
+#ytt-panel .ytt-open .ytt-st3 button { gap:4px; min-height:38px; font-size:13px; }
+#ytt-panel .ytt-acts { display:flex; flex-wrap:wrap; gap:2px; margin-top:6px; font-size:13px; }
+#ytt-panel .ytt-acts button { display:inline-flex; align-items:center; justify-content:center; gap:4px; min-width:32px; min-height:32px; padding:0 8px; color:var(--sub); white-space:nowrap; border-radius:7px; }
+#ytt-panel .ytt-acts button:hover { color:var(--ink); background:var(--soft2); }
+#ytt-panel .ytt-acts .ytt-speak::after { content:"發音"; }
+/* 句型那一頁：框架可能兩三行，列高跟著內容 */
+#ytt-panel .ytt-prow .ytt-r1 { height:auto; min-height:50px; }
+#ytt-panel .ytt-prow .ytt-main { align-items:start; padding-top:8px; padding-bottom:7px; }
+#ytt-panel .ytt-prow .ytt-main > .ytt-ico { margin-top:5px; }
+#ytt-panel .ytt-prow .ytt-tm { padding-top:4px; }
+#ytt-panel .ytt-prow .ytt-r1:is(:hover, :focus-within) .ytt-tm { display:block; }
+#ytt-panel .ytt-prow .ytt-meaning { white-space:normal; }
+#ytt-panel .ytt-prow .ytt-open { padding-left:14px; }
+#ytt-panel .ytt-prow .ytt-sen { font-size:15px; line-height:1.65; }
+#ytt-panel .ytt-prow .ytt-open p small { margin-top:3px; }
+#ytt-panel .ytt-also .ytt-e { font-size:13px; }
+#ytt-panel .ytt-ask { margin:4px 10px 10px; font-size:13px; }
+#ytt-panel .ytt-ask p { margin:0 0 8px; color:var(--sub); text-align:center; overflow-wrap:anywhere; }
+#ytt-panel .ytt-ask .ytt-btn { width:100%; }
+#ytt-panel .ytt-ask[data-state="error"] p { color:var(--no); text-align:left; }
+#ytt-panel .ytt-multi { padding:9px 10px; border-top:1px solid var(--line); }
+#ytt-panel .ytt-multi b { display:block; margin-bottom:6px; font-size:13px; }
+#ytt-panel .ytt-foot { display:flex; gap:8px; padding:9px 10px; border-top:1px solid var(--line); }
+#ytt-panel[data-view="multi"] .ytt-foot { display:none; }
+#ytt-panel .ytt-btn { flex:1; min-height:34px; padding:0 8px; white-space:nowrap; border:1px solid var(--line); border-radius:8px; }
+#ytt-panel .ytt-btn:hover { border-color:var(--sub); }
+#ytt-panel .ytt-btn[aria-pressed="true"] { color:var(--inv); background:var(--ink); }
+@container ytt-panel (max-width: 330px) {
+  #ytt-panel .ytt-st3 kbd { display:none; }
+  #ytt-panel .ytt-open { padding-left:10px; }
+  #ytt-panel .ytt-st3 { gap:5px; }
+  #ytt-panel .ytt-st3 button { gap:3px; font-size:13px; }
+  #ytt-panel .ytt-seg button { padding:4px 3px; }
+}
+/* 插件更新過、這個分頁還是舊的 */
+.ytt-stale { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px 12px; padding:8px 12px; font:14px/1.5 var(--font); text-align:left; color:var(--no); background:var(--no-bg); border-radius:10px; }
+.ytt-stale span { flex:1 1 200px; }
+.ytt-ui .ytt-stale .ytt-reload { min-height:32px; padding:0 12px; font:600 14px/1 var(--font); color:var(--no-bg); background:var(--no); border:0; border-radius:8px; cursor:pointer; }
+
+/* 字幕列底下的小字提示：翻譯來源退回、整份翻譯進度 */
+#ytt-bar .ytt-note {
+  font-size: max(12px, 0.5em);
+  line-height: 1.4;
+  color: var(--ytt-sub);
+}
+
+#ytt-bar.ytt-in-player .ytt-note {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+#ytt-bar .ytt-note[hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #ytt-bar *, #ytt-panel * { transition: none !important; }
+  #ytt-bar .ytt-flash { animation-timing-function: steps(1); }
+}
+
+#ytt-bar:has(.ytt-lookup).ytt-over { background:rgba(16,18,21,.96); }
+/* 學習卡與訊息浮在控制列上面，字幕那一條的高度不變 */
+#ytt-bar.ytt-in-player:not(.ytt-over) :is(.ytt-lookup, .ytt-note) { position:absolute; left:50%; bottom:calc(100% + var(--ytt-controls, 64px)); transform:translateX(-50%); box-sizing:border-box; background:rgba(16,18,21,.96); border:1px solid var(--ytt-line); box-shadow:0 8px 28px rgba(0,0,0,.4); }
+#ytt-bar.ytt-in-player:not(.ytt-over) .ytt-lookup { width:min(460px, 100% - 24px); max-height:var(--ytt-room); overflow-y:auto; padding:10px 14px; border-radius:14px; }
+#ytt-bar.ytt-in-player:not(.ytt-over) .ytt-note { width:max-content; max-width:calc(100% - 24px); padding:3px 12px; font-size:13px; border-radius:12px; pointer-events:none; }
+#ytt-bar .ytt-heading, #ytt-bar .ytt-voices, #ytt-bar .ytt-replay, #ytt-bar .ytt-range, #ytt-bar .ytt-links { display:flex; align-items:center; gap:4px 8px; flex-wrap:wrap; }
+#ytt-bar .ytt-heading strong { font:700 23px/1.25 var(--en); overflow-wrap:anywhere; }
+#ytt-bar .ytt-heading .ytt-close { margin-left:auto; }
+#ytt-bar .ytt-mean small { display:block; font-size:13px; color:var(--ytt-sub); }
+#ytt-bar .ytt-links { gap:4px 16px; }
+#ytt-bar .ytt-lookup .ytt-links button { width:auto; height:auto; min-width:32px; min-height:32px; padding:0; font:13px/1.4 var(--font); color:var(--ytt-sub); background:none; border:0; border-radius:4px; cursor:pointer; }
+#ytt-bar .ytt-lookup .ytt-links button:is(:hover, [aria-expanded="true"]) { color:var(--ytt-text); text-decoration:underline; text-underline-offset:3px; background:none; }
+#ytt-bar .ytt-form { color:var(--ytt-sub); font-size:13px; }
+#ytt-bar .ytt-more { display:flex; flex-direction:column; gap:8px; padding-top:8px; border-top:1px solid var(--ytt-line); }
+#ytt-bar .ytt-more[hidden] { display:none; }
+#ytt-bar .ytt-tagrow { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+#ytt-bar .ytt-tagrow[hidden] { display:none; }
+#ytt-bar .ytt-seen { color:var(--ytt-sub); font-size:13px; }
+#ytt-bar .ytt-lookup .ytt-chipbtn { width:auto; height:26px; padding:0 10px; font:500 13px/1 inherit; font-family:inherit; border:1px solid var(--ytt-line); border-radius:13px; background:none; }
+#ytt-bar .ytt-lookup .ytt-chipbtn:hover { background:var(--ytt-line); }
+#ytt-bar .ytt-lookup .ytt-chipbtn[aria-pressed="true"] { color:var(--bg); background:var(--ink); border-color:var(--ink); }
+#ytt-bar .ytt-newtag { box-sizing:border-box; width:92px; height:26px; padding:0 9px; font:13px/1 inherit; font-family:inherit; color:inherit; background:none; border:1px dashed var(--ytt-sub); border-radius:13px; }
+#ytt-bar .ytt-newtag::placeholder { color:var(--ytt-sub); opacity:1; }
+#ytt-bar .ytt-definition { font-size:18px; font-weight:600; overflow-wrap:anywhere; }
+#ytt-bar .ytt-definition[aria-busy="true"] { opacity:.6; }
+#ytt-bar .ytt-family .ytt-ico, #ytt-bar .ytt-links .ytt-ico { margin-right:4px; vertical-align:-.15em; }
+/* 發音鍵：內嵌喇叭圖示跟著文字顏色 */
+#ytt-bar .ytt-lookup .ytt-voices button, #ytt-bar .ytt-replay button {
+  width:auto; min-width:32px; min-height:32px; height:auto; padding:4px 9px; font-size:13px; font-family:inherit; border:0; cursor:pointer;
+  font-weight:600; border-radius:7px; background:var(--ytt-line); color:var(--ytt-text);
+  font-variant-numeric:tabular-nums;
+}
+#ytt-bar .ytt-lookup .ytt-voices button { font-weight:500; }
+#ytt-bar .ytt-lookup :is(.ytt-voices, .ytt-replay) button:hover { color:var(--bg); background:var(--ink); }
+#ytt-bar .ytt-sources { font-size:13px; }
+#ytt-bar .ytt-videos { list-style:none; padding:0; margin:0; max-height:125px; overflow:auto; }
+#ytt-bar .ytt-videos li { display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin:4px 0; }
+#ytt-bar .ytt-videos a { flex:1 1 35%; color:var(--ytt-text); }
+
+/* 整份翻譯的進度：字幕列上緣一條細線，不放文字 */
+#ytt-bar .ytt-progress { position:absolute; inset:0 0 auto; height:2px; pointer-events:none;
+  background:linear-gradient(to right, var(--ytt-sub) calc(var(--done, 0) * 100%), var(--ytt-line) 0); opacity:.7; }
+#ytt-bar .ytt-progress[hidden] { display:none; }
+#ytt-bar:not(.ytt-in-player) .ytt-progress { inset:0 14px auto; }
+
+/* ===== 字幕列上的小工具：挑字、標記模式、跟讀 ===== */
+/* 平常只顯示圖示，滑鼠移上或鍵盤移到時才展開文字（快捷鍵在 title 和設定裡）；還沒有字幕時整組隱藏 */
+#ytt-bar .ytt-tools { display:flex; justify-content:flex-end; gap:6px; }
+#ytt-bar .ytt-tools[hidden] { display:none; }
+#ytt-bar .ytt-tool-label { display:none; margin-right:4px; }
+#ytt-bar:hover .ytt-tool-label, #ytt-bar .ytt-tools:focus-within .ytt-tool-label,
+#ytt-bar .ytt-tools [aria-pressed="true"] .ytt-tool-label { display:inline; }
+#ytt-bar .ytt-tools button { display:inline-flex; align-items:center; justify-content:center; gap:4px; min-width:30px; min-height:24px; font:inherit; font-size:12px; line-height:1.6; padding:0 8px; color:var(--ytt-sub);
+  background:none; border:1px solid var(--ytt-line); border-radius:10px; cursor:pointer; }
+#ytt-bar .ytt-tools button:hover { color:var(--ytt-text); border-color:var(--ytt-sub); }
+#ytt-bar .ytt-tools button[aria-pressed="true"] { color:var(--bg); background:var(--ink); border-color:var(--ink); }
+/* 放在播放器裡：直排在那一條的右邊，指標在播放器上才出現 */
+#ytt-bar.ytt-in-player:not(.ytt-over) .ytt-tools { position:absolute; inset:4px 6px 4px auto; flex-direction:column; justify-content:center; gap:2px; opacity:0; transition:opacity .15s; }
+#ytt-bar.ytt-in-player:not(.ytt-over):hover .ytt-tools, #movie_player:hover ~ #ytt-bar .ytt-tools, #ytt-bar .ytt-tools:has(:focus-visible) { opacity:1; }
+#ytt-bar.ytt-in-player:not(.ytt-over) .ytt-tools button { flex:0 1 20px; min-height:0; width:34px; padding:0; font-size:12px; line-height:1; }
+#ytt-bar.ytt-in-player:not(.ytt-over) .ytt-tool-label { display:none; }
+/* 很窄的播放器：兩側只留 12，工具欄也收窄靠邊 */
+#ytt-bar.ytt-in-player.ytt-small:not(.ytt-over) .ytt-tools { right:1px; }
+#ytt-bar.ytt-in-player.ytt-small:not(.ytt-over) .ytt-tools button { width:22px; }
+/* 全螢幕大小：圖示 16、按鈕 32×32 */
+#ytt-bar.ytt-in-player.ytt-big:not(.ytt-over) .ytt-tools { gap:4px; }
+#ytt-bar.ytt-in-player.ytt-big:not(.ytt-over) .ytt-tools button { flex:0 1 32px; width:34px; font-size:14px; }
+#ytt-bar.ytt-marking.ytt-in-player:not(.ytt-over) { box-shadow:inset 0 0 0 2px #f5b400; }
+/* 標記模式：字幕列外框變黃，游標改成十字，提示點一下就是標記 */
+#ytt-bar.ytt-marking { box-shadow:0 0 0 2px #f5b400, 0 8px 28px rgba(0,0,0,.4); }
+#ytt-bar.ytt-marking .ytt-w, #ytt-bar.ytt-marking .ytt-ph { cursor:cell; }
+
+/* ===== 跟讀練習：擴充功能自己的頁面，放在字幕列的位置（字幕列先收起來） ===== */
+#ytt-bar.ytt-practicing { display:none; }
+.ytt-practice { position:absolute; left:50%; z-index:62; width:min(660px, calc(100% - 16px)); transform:translateX(-50%); overflow:hidden;
+  background:#12141c; border:1px solid rgba(255,255,255,.18); border-radius:14px; box-shadow:0 10px 32px rgba(0,0,0,.5); box-sizing:border-box; }
+.ytt-practice iframe { display:block; width:100%; height:100%; border:0; color-scheme:dark; }
+/* 播放器裡的多選面板：空間小，說明收成一行，清單留多一點 */
+#ytt-panel.ytt-docked .ytt-multi { padding:6px 10px; }
+#ytt-panel.ytt-docked .ytt-multi b { display:none; }
+#ytt-panel.ytt-docked .ytt-st3 button { min-height:34px; }
+#ytt-panel.ytt-docked .ytt-hint { min-height:30px; padding-block:0; }

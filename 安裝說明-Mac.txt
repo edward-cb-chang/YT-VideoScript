@@ -1,0 +1,105 @@
+﻿VideoScript 1.14.0 安裝說明（Mac）
+看 YouTube 學英文：雙語字幕、單字、常用句型、跟讀練習。
+
+有兩個階段。只要雙語字幕，做「一」就好，不用帳號、不用裝其他程式。
+要用 Claude 翻譯（以及找句型、跟讀的 AI 回饋），做完「一」再做「二」。
+
+下面要貼的指令，是在「終端機」裡執行：按 ⌘＋空白鍵，輸入「終端機」按 Enter 打開它。
+貼上一行指令後按 Enter。指令裡的 ~ 代表你的個人專屬資料夾（/Users/你的名字）。
+
+
+一、安裝擴充功能（需要桌面版 Chrome；建議 138 以上）
+
+1. 在收到的 zip 上按兩下解壓縮。
+   如果中文檔名變成亂碼，改用下面這行指令解壓縮（把 VideoScript.zip 換成實際的檔名）。
+   它會把 zip 解開到「下載」裡的 vs-unzip 資料夾：
+     ditto -x -k ~/Downloads/VideoScript.zip ~/Downloads/vs-unzip
+2. 把裡面的「VideoScript」資料夾放到固定的位置：你的個人專屬資料夾。
+   （在 Finder 按 ⇧⌘H 就會打開它，把資料夾拖進去。）
+   不要放在「下載」、桌面、「文件」、iCloud 雲碟或 Google Drive。
+   之後不要搬動、不要改名（Chrome 會當成另一個擴充功能，紀錄看起來會不見）。
+3. 在 Chrome 網址列輸入 chrome://extensions 按 Enter。
+4. 打開右上角的「開發人員模式」，之後保持開著。
+5. 按「載入未封裝項目」，選那個 VideoScript 資料夾。
+6. 打開一部有英文字幕的 YouTube 影片（原本就開著的分頁要重新整理）。影片下方出現中英字幕就完成了。
+   字幕列若寫「點字幕下載模型」，點一下即可改用 Chrome 內建翻譯；下載前會先用 Google 翻譯。
+
+
+二、使用 Claude（選用）
+
+需要：Claude Console 帳號（https://platform.claude.com）。
+使用 Claude 會依用量計費，和 claude.ai 的訂閱是分開的。
+
+7. 安裝 Node.js：到 https://nodejs.org 下載 LTS 版的 macOS 安裝檔（.pkg），一路按「繼續」。
+   需要 22.13 以上，安裝時會要你的 Mac 密碼。
+   裝好後在終端機貼下面這行，確認版本號是 v22.13 以上：
+     node --version
+8. 安裝 ant（Anthropic 官方的命令列工具）。貼下面這行，它會下載官方安裝程式並執行：
+     curl -fsSL https://platform.claude.com/install/ant.sh | sh
+   若它問要不要把資料夾加到 PATH，輸入 y 按 Enter。
+9. 登入。貼下面這行，在跳出的瀏覽器登入你的 Claude Console 帳號：
+     ant auth login
+   如果出現「command not found」，改貼這行（直接指定 ant 的安裝位置）：
+     ~/.local/bin/ant auth login
+10. 打開 VideoScript 資料夾，雙擊「安裝Claude橋接.command」。
+    視窗會列出一組 ID（32 個英文字母）。和 chrome://extensions 的 VideoScript 卡片核對：
+    相同就按 Enter；不同就貼上卡片上的 ID 再按 Enter。
+    看到「安裝完成」後，按 Enter 結束，即可關閉視窗。
+    若 macOS 說無法打開（因為是從網路下載的檔案），改在終端機貼這行，效果和雙擊一樣：
+      bash ~/VideoScript/安裝Claude橋接.command
+11. 回 chrome://extensions，在 VideoScript 卡片上按「重新載入」（圓形箭頭）。
+12. 按 Chrome 工具列的拼圖圖示 → VideoScript →「翻譯服務」選「Claude（本機 ant）」。
+    Chrome 詢問「與本機程式通訊」時按「允許」，再按「測試連線」，看到「連線成功」就好了。
+只想把學習資料同步到本機 SQLite、不用 Claude 的人：做步驟 7，跳過 8～9，步驟 10 不要雙擊，改貼下面這行。
+它安裝只供 SQLite 同步用的橋接程式，不需要 ant：
+      bash ~/VideoScript/安裝Claude橋接.command --learning-only
+接著做步驟 11，再按 VideoScript 圖示 →「學習資料」→「同步到本機 SQLite」→「啟用同步」，
+Chrome 詢問時按「允許」。之後凡是要重裝橋接，都貼這一行（要改用 Claude 時，做步驟 8、9，再雙擊安裝）。
+
+ant 的登入過一段時間會失效。出現「尚未登入」或「登入已失效」時，重做步驟 9 即可，不用重裝。
+
+
+更新版本（紀錄會保留）
+
+1. 保險起見，先按 VideoScript 圖示 →「學習資料」→「匯出學習資料」備份。
+2. 解壓縮新版，用新的檔案覆蓋原本的 VideoScript 資料夾（同一個位置、同一個名稱）。
+3. 到 chrome://extensions 按「重新載入」。
+   絕對不要按「移除」：移除會把單字庫和所有紀錄一起刪掉。
+4. 做過「二」的人，再雙擊一次「安裝Claude橋接.command」（被擋時的指令見步驟 10），
+   然後再按一次「重新載入」。
+5. 重新整理 YouTube 分頁。
+
+
+解除安裝
+
+1. 想留紀錄，先匯出學習資料（同上）。
+2. 做過「二」或裝過 SQLite 橋接程式的人，雙擊「移除Claude橋接.command」。被擋時改在終端機貼這行：
+     bash ~/VideoScript/移除Claude橋接.command
+   想一併登出 ant（刪除這台電腦上的登入資料），貼這行：
+     ant auth logout
+3. 到 chrome://extensions，在 VideoScript 按「移除」（瀏覽器裡的單字庫和紀錄會一起刪除）。
+4. 刪掉 VideoScript 資料夾。若啟用過「同步到本機 SQLite」，資料庫還留著。
+   貼下面這行會在 Finder 打開它所在的資料夾，不要了再自己刪：
+     open ~/Library/"Application Support"/YTTSubtitleTranslator
+
+
+遇到問題
+
+・「開發人員模式」打不開，或載入被擋：多半是公司的 Chrome 管理政策，請找 IT。
+・「尚未安裝本機橋接程式」：重做步驟 10～11。
+・「本機橋接程式不允許這個插件」或「ID 不符」：重做步驟 10，貼上卡片上的 ID。
+・「本機橋接程式意外結束」：確認 Node.js 還在（步驟 7 的指令），再重做步驟 10。
+  升級或重裝 Node.js、ant 之後，也要重做步驟 10。
+・「ant 尚未登入」或「登入已失效」：重做步驟 9。
+・「找不到或無法執行 ant CLI」：ant 被移除或換了位置。重做步驟 8，再重做步驟 10。
+・安裝程式說找不到 ant 或 Node.js，或 Node.js 版本太舊：重做步驟 7 或 8，關掉終端機再重開，然後重做步驟 10。
+  Node.js 仍然找不到合格的版本時，貼下面這行，直接指定 nodejs.org 安裝檔放 node 的位置
+  （裝在別處的話，把路徑換成實際位置）：
+      bash ~/VideoScript/安裝Claude橋接.command --node-path /usr/local/bin/node
+・跟讀時不能用麥克風：到「系統設定 → 隱私權與安全性 → 麥克風」允許 Chrome，然後重新啟動 Chrome。
+・沒裝 Claude、沒登入或連不上時：字幕照樣用 Google 翻譯（「失敗時改用 Google 翻譯」預設開啟）；
+  找句型和跟讀的 AI 回饋則不能用。
+
+資料去向：字幕文字會送到翻譯服務（Google 或 Claude）；使用 Claude 的句型練習和跟讀回饋時，
+你的造句和辨識出的文字會送到 Claude。跟讀的語音辨識由 Chrome 提供，開啟時聲音會送到 Google。
+單字庫和紀錄只存在你自己的電腦。ant 的登入資料存在 ~/.config/anthropic。

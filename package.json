@@ -1,0 +1,10 @@
+{
+  "name": "videoscript",
+  "version": "1.14.0",
+  "private": true,
+  "description": "VideoScript：看影片學英文的 Chrome 擴充功能（開發用；擴充功能本身不需要建置）",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": { "node": ">=22.13" }
+}

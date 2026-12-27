@@ -1,0 +1,40 @@
+{
+  "manifest_version": 3,
+  "name": "VideoScript",
+  "version": "1.14.0",
+  "minimum_chrome_version": "111",
+  "description": "看影片學英文：雙語字幕、單字、常用句型和跟讀練習。在 YouTube 影片上使用；中文可選 Google 翻譯、瀏覽器內建翻譯、Claude API 或本機 ant CLI。",
+  "permissions": ["storage", "alarms"],
+  "optional_permissions": ["nativeMessaging"],
+  "host_permissions": ["https://translate.googleapis.com/*"],
+  "optional_host_permissions": ["https://api.anthropic.com/*"],
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["page-hook.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["early.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["lib/translate-core.js", "lib/vocab-store.js", "lib/captions.js", "lib/learning.js", "lib/replay.js", "lib/translate-hold.js", "lib/word-list.js", "lib/lemma.js", "lib/phrase-match.js", "lib/ui.js", "lib/pattern-core.js", "lib/pattern-list.js", "lib/pattern-claude.js", "lib/pattern-panel.js", "words.js", "phrases.js", "content.js"],
+      "css": ["ui.css", "content.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    { "resources": ["practice.html"], "matches": ["https://www.youtube.com/*"] }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "VideoScript",
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png" }
+  }
+}

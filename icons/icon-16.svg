@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <!-- 16 px：虛線框會糊成一團，改成一個黃色實線空格，邊都落在整數像素上 -->
+  <rect width="16" height="16" rx="3.5" fill="#0f6b5c"/>
+  <rect x="2" y="4" width="3" height="2" fill="#fff"/>
+  <path d="M7.5 2.5h6v5h-6z" fill="none" stroke="#ffc53d"/>
+  <rect x="2" y="11" width="6" height="2" fill="#fff"/>
+  <rect x="10" y="11" width="4" height="2" fill="#fff"/>
+</svg>

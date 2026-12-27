@@ -1,0 +1,70 @@
+﻿VideoScript 1.14.0 安裝說明（Windows）
+看 YouTube 學英文：雙語字幕、單字、常用句型、跟讀練習。
+
+有兩個階段。只要雙語字幕，做「一」就好，不用帳號、不用裝其他程式。
+要用 Claude 翻譯（以及找句型、跟讀的 AI 回饋），做完「一」再做「二」。
+
+
+一、安裝擴充功能（需要桌面版 Chrome；建議 138 以上）
+
+1. 在收到的 zip 上按右鍵 →「內容」→ 勾「解除封鎖」→「確定」。沒有這個勾選框就跳過。
+2. 解壓縮，把裡面的「VideoScript」資料夾放到固定的位置，例如 C:\Users\你的名字\VideoScript。
+   不要放在「下載」、桌面或 OneDrive。之後不要搬動、不要改名（Chrome 會當成另一個擴充功能，紀錄看起來會不見）。
+3. 在 Chrome 網址列輸入 chrome://extensions 按 Enter。
+4. 打開右上角的「開發人員模式」，之後保持開著。
+5. 按「載入未封裝項目」，選那個 VideoScript 資料夾。
+6. 打開一部有英文字幕的 YouTube 影片（原本就開著的分頁要重新整理）。影片下方出現中英字幕就完成了。
+   字幕列若寫「點字幕下載模型」，點一下即可改用 Chrome 內建翻譯；下載前會先用 Google 翻譯。
+
+
+二、使用 Claude（選用）
+
+需要：Claude Console 帳號（https://platform.claude.com）。用量另外計費，和 claude.ai 的訂閱是分開的。
+
+7. 安裝 Node.js：到 https://nodejs.org 下載 LTS 版的 Windows 安裝檔（.msi），一路按「下一步」。
+   需要 22.13 以上，安裝時可能要系統管理員密碼。
+8. 下載 ant：到 https://github.com/anthropics/anthropic-cli/releases ，
+   在最新版下載 ant_版本號_windows_amd64.zip（ARM 處理器的電腦下載 windows_arm64），解壓縮得到 ant.exe。
+9. 按開始鍵輸入 PowerShell 打開它，貼上下面兩行後按 Enter，會開啟一個資料夾，把 ant.exe 拖進去：
+     New-Item -ItemType Directory -Force "$env:USERPROFILE\.local\bin\ant-cli"
+     explorer "$env:USERPROFILE\.local\bin\ant-cli"
+10. 回到 PowerShell，貼上下面這行按 Enter，在跳出的瀏覽器登入你的 Claude Console 帳號：
+     & "$env:USERPROFILE\.local\bin\ant-cli\ant.exe" auth login
+11. 到 chrome://extensions，複製 VideoScript 卡片上的 ID（32 個英文字母）。
+12. 打開 VideoScript 資料夾，雙擊「安裝Claude橋接.cmd」，貼上 ID 按 Enter。看到「安裝完成」即可關閉視窗。
+    若出現「Windows 已保護您的電腦」，按「其他資訊」→「仍要執行」。
+13. 回 chrome://extensions，在 VideoScript 卡片上按「重新載入」（圓形箭頭）。
+14. 按 Chrome 工具列的拼圖圖示 → VideoScript →「翻譯服務」選「Claude（本機 ant）」。
+    Chrome 詢問「與本機程式通訊」時按「允許」，再按「測試連線」，看到「連線成功」就好了。
+
+
+更新版本（紀錄會保留）
+
+1. 保險起見，先按 VideoScript 圖示 →「學習資料」→「匯出學習資料」備份。
+2. 解壓縮新版，用新的檔案覆蓋原本的 VideoScript 資料夾（同一個位置、同一個名稱）。
+3. 到 chrome://extensions 按「重新載入」。
+   絕對不要按「移除」：移除會把單字庫和所有紀錄一起刪掉。
+4. 做過「二」的人，再雙擊一次「安裝Claude橋接.cmd」，然後再按一次「重新載入」。
+5. 重新整理 YouTube 分頁。
+
+
+解除安裝
+
+1. 想留紀錄，先匯出學習資料（同上）。
+2. 做過「二」的人，雙擊「移除Claude橋接.cmd」。
+3. 到 chrome://extensions，在 VideoScript 按「移除」（瀏覽器裡的單字庫和紀錄會一起刪除）。
+4. 刪掉 VideoScript 資料夾。若啟用過「同步到本機 SQLite」，資料庫還留在
+   %LOCALAPPDATA%\YTTSubtitleTranslator ，不要了再自己刪。
+
+
+遇到問題
+
+・「開發人員模式」打不開，或載入被擋：多半是公司的 Chrome 管理政策，請找 IT。
+・「尚未安裝本機橋接程式」：重做步驟 11～13。
+・「呼叫者不是允許的插件」或「ID 不符」：步驟 12 貼的 ID 要和卡片上的一樣。
+・「ant 尚未登入」：重做步驟 10。
+・沒裝 Claude、沒登入或連不上時：字幕照樣用 Google 翻譯（「失敗時改用 Google 翻譯」預設開啟）；
+  找句型和跟讀的 AI 回饋則不能用。
+
+資料去向：字幕文字會送到翻譯服務（Google 或 Claude）。跟讀的語音辨識由 Chrome 提供，開啟時聲音會送到 Google。
+單字庫和紀錄只存在你自己的電腦。
